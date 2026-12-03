@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Interview Tutor</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#3b82f6">
+<style>
+ html, body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  height: 100%;
+  width: 100vw; height: 100vh;
+  background: transparent;
+  font-family: 'Arial Black', Arial, sans-serif;
+  overflow-x: hidden;
+  }
+
+ /* ✅ VIDEO BACKGROUND CSS - KOTTHAGA ADD CHEY */
+ .bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: 0; /* Content anni paina ravali */
+  opacity: 1; /* Triangles subtle ga kanipistai */
+  mix-blend-mode: screen;
+ }
+ body {
+  
+  display: flex; /* flex container */
+  /* 9:16 aspect ratio for mobile portrait, but full viewport height prioritized */
+  align-items: center; /* vertical center in viewport */
+  justify-content: flex-start; /* horizontal center */
+  min-height: 100vh; /* full viewport height */
+  padding: 0 5%; /* horizontal padding for mobile edges */
+  box-sizing: border-box; /* include padding in width */
+  position: relative;
+  z-index: 2;
+  transform: scale(1); /* initial page scale 1 (will animate later) */
+  animation: pageScaleIn 2.5s forwards ease; /* animate scale from 1.1 to 1 */
+ }
+
+ /* Container: left image box + right text vertical stack + bottom controls */
+ .main-container {
+ perspective: 2000px; /* 3D depth kosam */
+ transform-style: preserve-3d;
+ position: relative;
+ z-index: 2;
+ }
+
+ /* Main content area horizontally: image box left, text right */
+ .main-content {
+  display: flex; /* flex row for image and text */
+  width: 100%; /* full width of container */
+  max-width: 1300px;
+  align-items: center; /* vertical center items */
+  justify-content: space-between; /* center horizontally */
+  padding-left: 0 5%;
+  gap: 80px; /* gap between left and right */
+  position: relative; /* for background effects layering */
+ }
+
+ /* 2. IMAGE BOX - left side with exact sizing and styles */
+ 
+ .image-box {
+ /* ✅ 1. SQUARE + SQUIRCLE SHAPE */
+ flex: 0 0 auto;
+ margin-left: 0;
+ margin-right: auto;
+ width: clamp(350px, 40vw, 450px); 
+ height: clamp(350px, 40vw, 450px);
+ aspect-ratio: 1 / 1;
+ border-radius: 26%; /* Continuous squircle - 26% perfect */
+  /* ✅ 2. METALLIC 3D BORDER - Thick + Gradient */
+ border: 6px solid transparent;
+ background: 
+  linear-gradient(#081420, #081420) padding-box,
+  conic-gradient(from 180deg, 
+   #7dd3fc 0deg, 
+   #0ea5e9 90deg, 
+   #0284c7 180deg, 
+   #0369a1 270deg, 
+   #7dd3fc 360deg) border-box;
+ /* ✅ 3. 3D TILT + DEPTH - Reference la left vaipu bayataki */
+ transform: 
+  perspective(2000px) 
+  rotateY(-15deg) /* Left side munduki - 3D effect */
+  rotateX(5deg)  /* Konchem paina tilt */
+  rotateZ(-3deg) /* Slight angle */
+  translateZ(40px); /* Bayataki theesuko - FLOAT */
+ transform-style: preserve-3d;
+ /* ✅ 4. MOTION BLUR + GLOW + WEIGHT */
+ box-shadow: 
+  /* Top Left Highlight - TOP WEIGHT */
+  inset 3px 8px 30px rgba(255, 255, 255, 0.4),
+  inset -2px -2px 10px rgba(125, 211, 252, 0.3),
+  
+  /* Neon Outer Glow - BLUE */
+  0 0 40px rgba(14, 165, 233, 1),
+  0 0 80px rgba(14, 165, 233, 0.8),
+  0 0 150px rgba(2, 132, 199, 0.6),
+  0 0 250px rgba(3, 105, 161, 0.4),
+  
+  /* Bottom Right Shadow - BOTTOM WEIGHT + DEPTH */
+  20px 40px 100px rgba(0, 30, 60, 1),
+  10px 20px 60px rgba(0, 80, 150, 0.8);
+ 
+ position: relative;
+ overflow: hidden;
+ background-color: #000;
+}
+ /* ✅ 5. MOTION BLUR STREAKS - Left side */
+.image-box::before {
+ content: '';
+ position: absolute;
+ top: 50%;
+ left: -50px;
+ width: 100px;
+ height: 80%;
+ background: linear-gradient(90deg, 
+  transparent 0%, 
+  rgba(14, 165, 233, 0.6) 50%, 
+  transparent 100%);
+ filter: blur(25px);
+ transform: translateY(-50%) skewX(-15deg);
+ z-index: -1;
+}
+
+/* ✅ 6. REFLECTION - Bottom lo */
+.image-box::after {
+ content: '';
+ position: absolute;
+ bottom: -50%;
+ left: 0;
+ width: 100%;
+ height: 50%;
+ background: linear-gradient(180deg, 
+  rgba(14, 165, 233, 0.3) 0%, 
+  transparent 100%);
+ transform: scaleY(-1) rotateX(60deg);
+ filter: blur(20px);
+ opacity: 0.6;
+ z-index: -1;
+}
+
+
+.image-box img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ border-radius: 25%; /* Container kanna 1% thakkuva */
+}
+ /* 3. TEXT - right of box vertical stack */
+ .text-block {
+  display: flex; /* vertical stack */
+  flex-direction: column; /* column layout */
+  justify-content: center; /* vertical center */
+  align-items: flex-start; /* left align */
+  gap: 0px; /* small gap between lines */
+  flex: 1; /* allow shrinking */
+  min-width: 350px;
+  max-width: 500px;
+  transform-style: preserve-3d;
+  perspective: 1000px; 
+  position: relative;
+  z-index: 10;/* max width leaving space for image */
+ }
+ 
+ .text-ai {
+  font-size: clamp(90px, 10vw, 140px); /* responsive font size with clamp */
+  font-weight: 900; /* extra bold */
+  font-family: 'Arial Black', Arial, sans-serif; /* system fonts */
+  background: linear-gradient(180deg, #7db3fc 0%, #0ea5e9 40%, #0284c7 100%); /* gradient */
+  -webkit-background-clip: text; /* clip background to text */
+  background-clip: text;
+  -webkit-text-fill-color: transparent; /* transparent text fill to show gradient */
+  text-shadow: 
+  0 1px 0 #0284c7,
+  0 2px 0 #0369a1,
+  0 3px 0 #075985,
+  0 4px 8px rgba(0, 0, 0, 0.6),
+  0 0 30px rgba(14, 165, 233, 1),
+  0 0 60px rgba(14, 165, 233, 0.8),
+  0 0 100px rgba(2, 132, 199, 0.6); /* strong glow shadow */
+  line-height: 0.8; /* tight line height */
+  user-select: none; /* no select */
+  animation: textSlideIn 2s forwards ease; /* text entrance animation */
+  margin-bottom: 3px;
+  transform: translateZ(20px) rotateX(5deg);
+ }
+
+ .text-interview {
+  font-size: clamp(45px, 5vw, 75px); /* responsive font size */
+  font-weight: 800; /* very bold */
+  color: #ffffff; /* light grey text */
+  line-height: 0.9; /* slightly tight line height */
+  letter-spacing: -2px; /* negative letter spacing */
+  text-shadow: 
+   0 1px 0 #ccc,
+  0 2px 0 #b8b8b8,
+  0 3px 0 #a0a0a0,
+  0 4px 10px rgba(0, 0, 0, 0.8),
+  0 0 40px rgba(255, 255, 255, 0.8),
+  0 0 80px rgba(0, 180, 255, 0.6);
+  user-select: none; /* no select */
+  white-space: nowrap; /* keep on one line */
+  animation: textSlideIn 2s 0.2s forwards ease;
+  margin-bottom: 12px;
+  transform: translate(15px) rotateX(3deg); /* same animation as AI text */
+ }
+
+ .text-practice {
+  font-size: 16px; /* small text */
+  font-weight: 600; /* medium bold */
+  color: #00c8ff; /* bright cyan */
+  letter-spacing: 3px; /* spaced letters */
+  text-transform: uppercase;
+  text-shadow: 
+  0 1px 2px rgba(0, 0, 0, 0.8),
+  0 0 10px rgba(0, 200, 255, 0.9),
+  0 0 20px rgba(0, 200, 255, 0.6);
+  user-select: none; /* no select */
+  animation: textSlideIn 2s 0.4s forwards ease; /* same animation */
+  margin-bottom: 30px;
+  transform: translateZ(10px);
+ }
+ .speed-lines {
+  position: absolute; /* absolute inside main content */
+  top: 0; /* top aligned */
+  bottom: 0; /* bottom aligned */
+  left: -10%; /* left edge */
+  width: 60px; /* area width for lines - enough for animation */
+  pointer-events: none; /* don't interfere */
+  display: flex; /* flex for vertical alignment */
+  flex-direction: column; 
+  justify-content: center; 
+  overflow: visible; 
+ }
+ .speed-line {
+  height: 4px; 
+  background: linear-gradient(90deg, transparent, #00b4ff, transparent); 
+  box-shadow: 0 0 15px #00b4ff; 
+  margin: 4px 0; 
+  border-radius: 1px; 
+  transform: perspective(800px) rotateY(30deg); 
+  opacity: 1; 
+  animation-name: lineMove; 
+  animation-timing-function: linear; 
+  animation-iteration-count: infinite; 
+ }
+ .speed-line:nth-child(1) {animation-duration: 1.2s; animation-delay: 0s;}
+ .speed-line:nth-child(2) {animation-duration: 1.2s; animation-delay: 0.1s;}
+ .speed-line:nth-child(3) {animation-duration: 1.2s; animation-delay: 0.2s;}
+ .speed-line:nth-child(4) {animation-duration: 1.2s; animation-delay: 0.3s;}
+ .speed-line:nth-child(5) {animation-duration: 1.2s; animation-delay: 0.4s;}
+ .speed-line:nth-child(6) {animation-duration: 1.2s; animation-delay: 0.5s;}
+ .speed-line:nth-child(7) {animation-duration: 1.2s; animation-delay: 0.6s;}
+ .speed-line:nth-child(8) {animation-duration: 1.2s; animation-delay: 0.7s;}
+ .speed-line:nth-child(9) {animation-duration: 1.2s; animation-delay: 0.8s;}
+ .speed-line:nth-child(10) {animation-duration: 1.2s; animation-delay: 0.9s;}
+ .speed-line:nth-child(11) {animation-duration: 1.2s; animation-delay: 1.0s;}
+ .speed-line:nth-child(12) {animation-duration: 1.2s; animation-delay: 1.1s;}
+
+ /* Blue dots container on right half screen */
+ .blue-dots-container {
+  position: absolute; /* absolute inside main content */
+  top: 0;
+  bottom: 40%; /* only bottom 60% is grid floor */
+  right: 0;
+  width: 50%; /* right half screen */
+  pointer-events: none; /* non interactive */
+  overflow: visible; /* allow outside overflow */
+ }
+
+ /* Each blue dot */
+ .blue-dot {
+  position: absolute; /* absolute for random placement */
+  width: 2.5px; /* size 2-3 px (middle) */
+  height: 2.5px;
+  background-color: #00b4ff; /* bright blue */
+  border-radius: 50%; /* circular shape */
+  box-shadow: 0 0 10px #00b4ff; /* glow */
+  animation: dotPulse 2.5s infinite alternate ease-in-out; /* pulse animation */
+  opacity: 0.6; /* start semi visible */
+  transform-origin: center center; /* scale from center */
+ }
+
+ /* Swipe / Zoom motion text */
+ .swipe-text {
+  font-size: 9px; /* small font with clamp */
+  color: #666666; /* medium grey */
+  letter-spacing: 3px; /* spaced letters */
+  text-transform: uppercase; /* uppercase letters */
+  margin-top: 0;
+  margin-bottom: 12px ; /* margin below */
+  align-self: flex-start;
+ }
+
+ /* GET STARTED button */
+ .btn-get-started {
+  padding: 14px 50px; /* vertical and horizontal padding exactly */
+  background: linear-gradient(135deg, #0096ff 0%, #0066cc 100%); /* blue gradient */
+  
+  border-radius: 50px; /* pill shape */
+  border: none; /* no border */
+  color: white; /* white text */
+  font-size: 15px; /* font size clamped */
+  font-weight: 700; /* bold */
+  letter-spacing: 1.5px; /* spaced letters */
+  box-shadow: 
+   0 0 40px rgba(0,150,255,1), /* outer strong glow */
+   0 5px 20px rgba(0,100,200,0.6), /* bottom blur shadow */
+   inset 0 2px 10px rgba(255,255,255,0.3); /* top highlight inside */
+  cursor: pointer; /* pointer on hover */
+  transition: background 0.3s ease, box-shadow 0.3s ease; /* smooth hover */
+  margin-top: 10px;
+  align-self: flex-start;
+  animation: btnFadeIn 1.5s 1.2s forwards ease; /* fade & slide in */
+  transform: translateY(20px); 
+  position: relative;/* start translated down */
+  z-index: 10;
+
+  
+ }
+
+ .btn-get-started:hover,
+ .btn-get-started:focus {
+  background: linear-gradient(135deg, #00aaff 0%, #004a99 100%); /* brighter on hover */
+  box-shadow: 
+   0 0 50px rgba(0,180,255,1),
+   0 7px 25px rgba(0,120,255,0.7),
+   inset 0 3px 12px rgba(255,255,255,0.4);
+  outline: none;
+ }
+ .btn-get-started:active {
+ transform: scale(0.95);
+ box-shadow: 0 0 20px rgba(0,150,255,0.8);
+}
+/* 6. ANIMATIONS */
+
+ /* Page scale from 1.1 to 1 for subtle zoom in */
+ @keyframes pageScaleIn {
+  0% {transform: scale(1.1);} /* start scaled up */
+  100% {transform: scale(1);} /* end normal scale */
+ }
+
+ /* Image box entrance: scale 0.6 to 1, opacity 1 (no manual opacity), rotateY -15deg to 5deg */
+ @keyframes imageEntrance {
+  0% {
+   transform: perspective(1000px) rotateY(-15deg) rotateX(2deg) scale(0.6);
+  }
+  100% {
+   transform: perspective(1000px) rotateY(5deg) rotateX(2deg) scale(1);
+  }
+ }
+
+ /* Text slide from translateX(-50px) to 0, opacity 1 */
+ @keyframes textSlideIn {
+  0% {
+   transform: translateX(-50px);
+   opacity: 0; /* must remain visible immediately */
+  }
+  100% {
+   transform: translateX(0);
+   opacity: 1;
+  }
+ }
+
+ /* Button fade in + slide Y from 20px to 0 */
+ @keyframes btnFadeIn {
+  0% {
+   opacity: 0; /* visible on load */
+   transform: translateY(20px);
+  }
+  100% {
+   opacity: 1;
+   transform: translateY(0);
+  }
+ }
+
+ /* Lines moving left to right with opacity cycling */
+ @keyframes lineMove {
+  100% {
+   transform: translateX(10%);
+   opacity: 0;
+  }
+  10% {
+   opacity: 1;
+  }
+  90% {
+   transform: translateX(40%);
+   opacity: 1;
+  }
+  100% {
+   opacity: 0;
+   transform: translateX(40%);
+  }
+ }
+
+ /* Blue dots pulse opacity 0.2 to 1 and scale 1 to 2 */
+ @keyframes dotPulse {
+  0% {
+   opacity: 0.2;
+   transform: scale(1);
+  }
+  50% {
+   opacity: 1;
+   transform: scale(2);
+  }
+  100% {
+   opacity: 0.2;
+   transform: scale(1);
+  }
+ }
+
+ /* Grid floor background position animation */
+ @keyframes gridMove {
+  0% {
+   background-position: 0 0, 0 0;
+  }
+  100% {
+   background-position: 40px 40px, 40px 40px;
+  }
+ }
+/* MOBILE RESPONSIVE - FULL OVERHAUL FIX */
+@media (max-width: 768px) {
+ html, body {
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  overflow-x: hidden; /* Side scrolling cut chestundi */
+ }
+
+ body {
+  padding: 30px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+ }
+ 
+ .main-container {
+  width: 100%;
+  max-width: 100%;
+  perspective: none; /* 3D stretch avoid chestundi */
+  transform-style: flat;
+ }
+ 
+ .main-content {
+  display: flex;
+  flex-direction: column !important; /* Forces vertical stack */
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 35px !important;
+  width: 100% !important;
+  max-width: 100%;
+  padding: 0 !important;
+ }
+ 
+ .image-box {
+  /* Square dimension size fixed for mobile viewport */
+  width: 260px !important;
+  height: 260px !important;
+  max-width: 80vw !important;
+  max-height: 80vw !important;
+  margin: 0 auto !important;
+  
+  /* 3D issues ni simplify chestu, clear glow uncham */
+  transform: none !important; 
+  box-shadow: 
+   inset 3px 8px 20px rgba(255, 255, 255, 0.4),
+   0 0 30px rgba(14, 165, 233, 0.9),
+   0 0 60px rgba(14, 165, 233, 0.5) !important;
+ }
+
+ .image-box img {
+  border-radius: 25% !important;
+ }
+ 
+ .text-block {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important; /* Content heading and button center align */
+  text-align: center !important;
+  width: 100% !important;
+  min-width: unset !important;
+  max-width: 100% !important;
+  margin-top: 10px;
+  transform: none !important;
+ }
+ 
+ .text-ai {
+  font-size: 70px !important; /* Font text scaling fixed */
+  line-height: 1.0 !important;
+  margin-bottom: 5px !important;
+  transform: none !important;
+ }
+ 
+ .text-interview {
+  font-size: 32px !important;
+  white-space: normal !important; 
+  line-height: 1.2 !important;
+  letter-spacing: -1px !important;
+  margin-bottom: 15px !important;
+  transform: none !important;
+ }
+ 
+ .text-practice {
+  font-size: 13px !important;
+  letter-spacing: 2px !important;
+  margin-bottom: 25px !important;
+  transform: none !important;
+ }
+ 
+ .btn-get-started {
+  align-self: center !important; /* Flex button block standalone center mapping */
+  padding: 14px 45px !important;
+  font-size: 15px !important;
+  transform: none !important;
+ }
+ 
+ /* Speed animations hiding */
+ .speed-lines, .blue-dots-container, .grid-floor {
+  display: none !important;
+ }
+}
+
+</style>
+</head>
+<body>
+ <video autoplay muted loop playsinline class="bg-video" src="./plexus-bg.mp4"></video>
+<div class="main-container" role="main">
+
+  <div class="main-content" aria-label="AI Interview tutor content area">
+   <div class="speed-lines" aria-hidden="true">
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+    <div class="speed-line"></div>
+   </div>
+
+   <!-- Image box left side -->
+   <div class="image-box" aria-label="Interview scene placeholder with AI robot and human">
+    <img src="https://tse2.mm.bing.net/th/id/OIP.-i3TxKZjqeet6Tlqrc5IDQHaEK?pid=Api&P=0&h=180" alt="AI Interview" />
+   </div>
+   <div class="blue-dots-container" aria-hidden="true">
+   </div>
+   <div class="text-block">
+    <div class="text-ai" aria-label="AI">AI</div>
+    <div class="text-interview" aria-label="Interview Tutor">INTERVIEW TUTOR</div>
+    <div class="text-practice" aria-label="Practice Learn Succeed">PRACTICE. LEARN. SUCCEED.</div>
+  
+   <a href="login.html" style="text-decoration: none;">
+ <button class="btn-get-started" type="button"> GET STARTED →</button>
+</a>
+   </div>
+  </div>
+  <div class="grid-floor" aria-hidden="true"></div>
+  </div>
+
+<script>
+ const blueDotsContainer = document.querySelector('.blue-dots-container');
+ const dotsCount = 34; 
+ const containerWidth = window.innerWidth / 2; 
+ const containerHeight = window.innerHeight * 0.6; 
+
+ function randomRange(min, max) {
+  return Math.random() * (max - min) + min;
+ }
+
+ for(let i=0; i < dotsCount; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'blue-dot';
+  const topPos = randomRange(0, containerHeight);
+  const leftPos = randomRange(0, containerWidth);
+  const animDelay = randomRange(0,3);
+  const size = randomRange(2,3);
+  dot.style.top = `${topPos}px`; 
+  dot.style.left = `${leftPos}px`; 
+  dot.style.width = `${size}px`; 
+  dot.style.height = `${size}px`; 
+  dot.style.animationDelay = `${animDelay}s`;
+  blueDotsContainer.appendChild(dot);
+ }
+ </script>
+ <script>
+    if('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js');
+    }
+ </script>
+ </body>
+ </html>
+  
